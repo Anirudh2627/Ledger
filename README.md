@@ -388,33 +388,76 @@ Ledger is structured around distinct responsibilities so evaluation, inference, 
 ## 1. System architecture
 
 ```mermaid
-flowchart TD
-    A[Dataset + Evaluation Configuration] --> B[Experiment Runner]
-    B --> C[System Under Test Interface]
-    C --> D[LLM / RAG / Agent System]
-    D --> E[Response Collection]
 
-    E --> F[Deterministic Metrics]
-    E --> G[LLM Judge]
+flowchart TB
+    subgraph Inputs["Evaluation Inputs"]
+        DS["Golden Dataset<br/>JSONL"]
+        CFG["Run Configuration<br/>YAML"]
+        POL["Regression Policy<br/>YAML"]
+    end
 
-    G --> H[Judge Validation + Retry + Repair]
-    H --> I[Rubric Scores]
+    subgraph Core["Ledger Evaluation Engine"]
+        DL["Dataset Loader<br/>& Validation"]
+        ER["Experiment Runner"]
+        SUT["System Under Test<br/>Interface"]
+        MET["Deterministic<br/>Metric Engine"]
+        JUDGE["Rubric Judge"]
+        JV["Judge Validation<br/>Retry / Repair"]
+        AGG["Metric Aggregation"]
+    end
 
-    F --> J[Metric Aggregation]
-    I --> J
+    subgraph Inference["Inference Layer"]
+        GEN["Generation Provider"]
+        JP["Judge Provider"]
+        MOCK["Deterministic Mock"]
+        REAL["Optional Real Provider"]
+    end
 
-    J --> K[Paired Baseline vs Candidate Analysis]
+    subgraph Analysis["Regression Analysis"]
+        CMP["Paired Comparator"]
+        BOOT["Bootstrap CI"]
+        PERM["Sign-Flip<br/>Permutation Test"]
+        SIGN["Pass/Fail<br/>Exact Sign Test"]
+        DET["Regression Detector"]
+        PE["Policy Evaluator"]
+    end
 
-    K --> L[Bootstrap Confidence Interval]
-    K --> M[Sign-Flip Permutation Test]
-    K --> N[Pass/Fail Sign Test]
+    subgraph Outputs["Outputs"]
+        ART["Run Artifacts"]
+        REPORT["Markdown / JSON / Console Reports"]
+        DEC["PASS / WARNING / FAIL"]
+    end
 
-    L --> O[Regression Policy]
-    M --> O
-    N --> O
+    DS --> DL
+    CFG --> ER
+    POL --> PE
+    DL --> ER
+    ER --> SUT
+    SUT --> GEN
+    GEN --> MOCK
+    GEN --> REAL
+    SUT --> MET
+    SUT --> JUDGE
+    JUDGE --> JP
+    JP --> MOCK
+    JP --> REAL
+    JUDGE --> JV
+    JV --> AGG
+    MET --> AGG
 
-    O --> P[Evaluation Decision]
-    P --> Q[Reports + Artifacts + Experiment Index]
+    AGG --> ART
+    ART --> CMP
+    CMP --> BOOT
+    CMP --> PERM
+    CMP --> SIGN
+    BOOT --> DET
+    PERM --> DET
+    SIGN --> DET
+    DET --> PE
+    PE --> DEC
+    DEC --> REPORT
+    ART --> REPORT
+
 ```
 
 <sub>Conceptual architecture showing the major component boundaries and flow of evaluation evidence.</sub>
@@ -500,28 +543,25 @@ Artifacts include evaluation outputs, reports, configuration snapshots, provenan
 
 ```mermaid
 flowchart TD
-    A[Resolve Configurations] --> B[Validate Dataset]
-    B --> C[Execute Baseline]
-    B --> D[Execute Candidate]
-
-    C --> E[Collect Baseline Responses]
-    D --> F[Collect Candidate Responses]
-
-    E --> G[Evaluate Baseline]
-    F --> H[Evaluate Candidate]
-
-    G --> I[Metrics + Judge]
-    H --> J[Metrics + Judge]
-
-    I --> K[Aggregate Results]
-    J --> K
-
-    K --> L[Align Cases]
-    L --> M[Paired Comparison]
-    M --> N[Statistical Analysis]
-    N --> O[Apply Regression Policy]
-    O --> P[Generate Reports]
-    P --> Q[Persist Artifacts]
+    A["Start evaluation"] --> B["Load configuration"]
+    B --> C["Validate configuration"]
+    C --> D["Load golden dataset"]
+    D --> E["Validate dataset"]
+    E --> F["Execute system under test"]
+    F --> G["Collect outputs and context"]
+    G --> H["Compute deterministic metrics"]
+    G --> I["Run rubric judge"]
+    I --> J{"Judge output valid?"}
+    J -->|No| K["Retry / Repair"]
+    K --> J
+    J -->|Yes| L["Validate judge scores"]
+    H --> M["Aggregate case results"]
+    L --> M
+    M --> N["Persist results and metadata"]
+    N --> O["Generate report"]
+    O --> P["Evaluation complete"]
+    C -->|Invalid| Q["Validation error"]
+    E -->|Invalid| Q
 ```
 
 <sub>Conceptual evaluation lifecycle. Both configurations are evaluated against the same dataset identity before paired analysis.</sub>
@@ -733,20 +773,34 @@ A judge that consistently produces scores is not necessarily a judge that produc
 
 ```mermaid
 flowchart TD
-    A[Representative Evaluation Cases] --> B[Human Labeling]
-    A --> C[LLM Judge Evaluation]
+    A["Evaluation Samples"] --> B["Human Annotation"]
+    A --> C["LLM Judge Evaluation"]
 
-    B --> D[Human Reference Labels]
-    C --> E[Judge Scores]
+    B --> D["Human Reference Labels"]
+    C --> E["Judge Scores"]
 
-    D --> F[Align Labels]
+    D --> F["Align by Case ID"]
     E --> F
 
-    F --> G[Calibration Analysis]
-    G --> H[Error + Bias + Agreement Metrics]
-    H --> I[Inspect Disagreements]
-    I --> J[Refine Rubric or Prompt]
-    J --> K[Re-evaluate on Validation Examples]
+    F --> G["Calibration Analysis"]
+
+    G --> H["MAE / RMSE"]
+    G --> I["Bias"]
+    G --> J["Pearson / Spearman"]
+    G --> K["Agreement / Kappa"]
+    G --> L["Pass-Fail Agreement"]
+    G --> M["Confusion Matrix"]
+
+    H --> N["Inspect Disagreements"]
+    I --> N
+    J --> N
+    K --> N
+    L --> N
+    M --> N
+
+    N --> O["Refine Rubric / Prompt"]
+    O --> P["Re-evaluate"]
+    P --> C
 ```
 
 <sub>Calibration workflow for comparing judge assessments against human reference labels.</sub>
@@ -818,23 +872,35 @@ A failure is not a universal judgment that the candidate model is unusable. It m
 
 ```mermaid
 flowchart TD
-    A[Paired Evaluation Results] --> B[Evaluate Policy Rules]
+    A["Baseline + Candidate Results"] --> B["Paired Comparison"]
+    B --> C["Overall / Metric / Category Scores"]
+    B --> D["Case-Level Movement"]
+    B --> E["Statistical Analysis"]
 
-    B --> C{Blocking Violation?}
-    C -->|Yes| D[FAIL]
-    C -->|No| E{Concerning Findings?}
+    C --> F["Policy Evaluation"]
+    D --> F
+    E --> F
 
-    E -->|Yes| F[WARNING]
-    E -->|No| G[PASS]
+    F --> G{"Critical-case violation?"}
+    G -->|Yes| X["FAIL"]
+    G -->|No| H{"Regression budget exceeded?"}
 
-    F --> H{--fail-on-warning?}
-    H -->|Yes| I[Blocking Exit]
-    H -->|No| J[Non-blocking Exit]
+    H -->|Yes| X
+    H -->|No| I{"Statistical regression<br/>rule triggered?"}
 
-    D --> K[Generate Report]
-    G --> K
-    I --> K
-    J --> K
+    I -->|Yes| X
+    I -->|No| J{"Warning conditions?"}
+
+    J -->|Yes| W["WARNING"]
+    J -->|No| K["PASS"]
+
+    X --> L["Report Rule Violations"]
+    W --> L
+    K --> L
+
+    L --> M["Generate Reports"]
+    M --> N["CLI Exit Code"]
+    N --> O["CI Result"]
 ```
 
 <sub>Conceptual policy flow. The actual decision depends on the configured policy and implemented rule checks.</sub>
@@ -906,22 +972,31 @@ The full movement data should be inspected in the generated report rather than r
 ## 5. Paired comparison and movement analysis
 
 ```mermaid
-flowchart TD
-    A[Baseline Results] --> C[Align by Case ID]
-    B[Candidate Results] --> C
+flowchart LR
+    DS["Same Golden Dataset<br/>39 Cases"]
 
-    C --> D[Compute Paired Differences]
-    C --> E[Compare Pass/Fail Status]
+    DS --> B["Baseline Run"]
+    DS --> C["Candidate Run"]
 
-    D --> F[Score Regression / Improvement]
-    E --> G[Pass-Fail Flips]
+    B --> BR["Baseline Results<br/>case_id + scores"]
+    C --> CR["Candidate Results<br/>case_id + scores"]
 
-    F --> H[Case Movement Summary]
-    G --> H
+    BR --> M["Match by case ID"]
+    CR --> M
 
-    H --> I[Critical Case Review]
-    H --> J[Category Analysis]
-    H --> K[Regression Report]
+    M --> P["Construct Paired<br/>Observations"]
+    P --> D["Calculate per-case<br/>differences"]
+
+    D --> A["Aggregate Paired<br/>Score Difference"]
+    D --> S["Analyze Case<br/>Movement"]
+
+    A --> CI["Bootstrap CI"]
+    A --> PT["Sign-Flip Test"]
+    S --> ST["Exact Sign Test"]
+
+    CI --> R["Regression Analysis"]
+    PT --> R
+    ST --> R
 ```
 
 <sub>Case-level comparison preserves the identity of evaluation cases rather than relying only on aggregate scores.</sub>
