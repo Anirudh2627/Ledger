@@ -23,7 +23,7 @@ def test_s01_incident_loads() -> None:
 def test_s01_contains_trace_evidence() -> None:
     incident = IncidentScenario.model_validate(load_json("s01_incident.json"))
     assert incident.traces
-    assert any("connection-acquire" in trace for trace in incident.traces)
+    assert any("connection acquired" in trace for trace in incident.traces)
     assert any("connection-release" in trace for trace in incident.traces)
 
 
