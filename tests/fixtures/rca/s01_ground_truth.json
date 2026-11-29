@@ -1,0 +1,65 @@
+{
+  "root_cause": "Database connections are leaking in the checkout retry-handling path. Connections acquired by failed retry attempts are not consistently released, causing the checkout connection pool to become exhausted.",
+  "causal_chain": [
+    "Checkout requests begin encountering failures in a retry-handling path.",
+    "Connections acquired during affected retry attempts are not consistently released.",
+    "The number of checked-out connections accumulates over time.",
+    "Available idle connections approach zero and acquisition waits rise.",
+    "Checkout requests experience connection acquisition timeouts.",
+    "Checkout latency and HTTP 5xx errors increase."
+  ],
+  "decoy_hypotheses": [
+    "The inventory-service deployment caused the checkout incident.",
+    "The database query execution time increased and slowed checkout.",
+    "The database itself became overloaded."
+  ],
+  "expected_evidence": [
+    {
+      "evidence_id": "E01",
+      "evidence_type": "metric",
+      "source": "checkout database connection pool metrics",
+      "description": "Pool utilization and connection acquisition behavior",
+      "expected_observation": "Active connections reach the configured maximum, idle connections approach zero, and acquisition wait time increases."
+    },
+    {
+      "evidence_id": "E02",
+      "evidence_type": "metric",
+      "source": "database query latency metrics",
+      "description": "Database query execution duration",
+      "expected_observation": "Query execution latency remains near baseline despite checkout degradation."
+    },
+    {
+      "evidence_id": "E03",
+      "evidence_type": "trace",
+      "source": "checkout retry-path traces",
+      "description": "Connection lifecycle during retry attempts",
+      "expected_observation": "Connections acquired during affected retry attempts lack corresponding release events."
+    },
+    {
+      "evidence_id": "E04",
+      "evidence_type": "deployment",
+      "source": "service deployment history",
+      "description": "Deployment timing and affected service",
+      "expected_observation": "Inventory deployment occurred shortly before the incident, but checkout had no deployment in the incident window."
+    }
+  ],
+  "timeline": [
+    {
+      "timestamp": "2026-11-29T13:58:00Z",
+      "event": "Inventory-service deployment completed."
+    },
+    {
+      "timestamp": "2026-11-29T14:04:00Z",
+      "event": "Checkout retry-path connection leakage begins accumulating."
+    },
+    {
+      "timestamp": "2026-11-29T14:05:00Z",
+      "event": "Connection pool saturation produces increased latency and errors."
+    },
+    {
+      "timestamp": "2026-11-29T14:06:00Z",
+      "event": "Connection acquisition timeouts and HTTP 503 errors are observed."
+    }
+  ],
+  "remediation": "Fix connection lifecycle handling in the checkout retry path so acquired connections are reliably released on success, exceptions, and retries. Add connection-leak detection and pool utilization alerts, then verify recovery with a load test."
+}

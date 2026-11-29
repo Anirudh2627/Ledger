@@ -1,0 +1,43 @@
+{
+  "scenario_id": "S01",
+  "title": "Checkout latency and error-rate spike",
+  "description": "At approximately 14:05 UTC, the checkout service began experiencing a sharp increase in request latency and HTTP 5xx errors. Investigate the available telemetry to determine the likely cause.",
+  "service": "checkout",
+  "environment": "staging",
+  "logs": [
+    "[14:04:41] checkout: retry handler started trace=tr-881",
+    "[14:04:42] checkout: database connection acquired conn=cp-104 trace=tr-881",
+    "[14:04:43] checkout: payment request failed; retry scheduled trace=tr-881",
+    "[14:04:44] checkout: retry handler started trace=tr-881 attempt=2",
+    "[14:04:44] checkout: database connection acquired conn=cp-105 trace=tr-881",
+    "[14:04:45] checkout: payment request failed; retry limit reached trace=tr-881",
+    "[14:04:45] checkout: retry handler exited trace=tr-881",
+    "[14:05:12] checkout: request latency exceeded timeout threshold",
+    "[14:05:19] checkout: waiting for database connection",
+    "[14:05:31] checkout: connection acquisition timeout",
+    "[14:06:02] checkout: HTTP 503 returned for checkout request",
+    "[14:06:18] checkout: retry attempt failed"
+  ],
+  "metrics": [
+    "checkout_p99_latency_ms: increased from 240ms to 4800ms at 14:05 UTC",
+    "checkout_http_5xx_rate: increased from 0.2% to 12.4%",
+    "db_query_latency_ms: remained near baseline",
+    "db_pool_active_connections: reached configured maximum",
+    "db_pool_acquisition_wait_ms: sharply increased",
+    "db_pool_idle_connections: dropped close to zero"
+  ],
+  "events": [
+    "13:58 UTC: inventory-service deployment completed",
+    "14:05 UTC: checkout latency and error-rate spike began",
+    "No checkout-service deployment was recorded in the incident window"
+  ],
+  "traces": [
+    "trace=tr-881 span=checkout-request parent=none start=14:04:41 end=14:04:45 status=error",
+    "trace=tr-881 span=connection-acquire conn=cp-104 start=14:04:42 end=14:04:42 status=success",
+    "trace=tr-881 span=payment-request attempt=1 start=14:04:42 end=14:04:43 status=error",
+    "trace=tr-881 span=retry-handler attempt=2 start=14:04:44 end=14:04:45 status=error",
+    "trace=tr-881 span=connection-acquire conn=cp-105 start=14:04:44 end=14:04:44 status=success",
+    "trace=tr-881 span=payment-request attempt=2 start=14:04:44 end=14:04:45 status=error",
+    "trace=tr-881: no connection-release spans are recorded for cp-104 or cp-105 within the supplied trace"
+  ]
+}
