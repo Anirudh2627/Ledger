@@ -2,21 +2,21 @@
 
 ### An evaluation and regression-testing framework for LLM, RAG, and agent systems
 
-[![Python](https://img.shields.io/badge/Python-3.11%2B-blue)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/Tests-369%2B-orange)](https://github.com/Anirudh2627/Ledger)
-[![Evaluation](https://img.shields.io/badge/Evaluation-Paired%20%26%20Statistical-purple)](https://github.com/Anirudh2627/Ledger)
+![Python](https://img.shields.io/badge/Python-3.11%2B-blue)
+![Evaluation](https://img.shields.io/badge/Evaluation-Paired%20%26%20Statistical-purple)
+![Testing](https://img.shields.io/badge/Testing-Offline%20%26%20Automated-orange)
 
 **Ledger is an evaluation and regression-analysis framework for testing whether changes to an LLM-powered system improve its behavior, preserve existing capabilities, or introduce regressions.**
 
-It combines deterministic evaluation metrics, rubric-based LLM judging, judge calibration, paired statistical analysis, configurable regression policies, structured artifacts, and reproducible experiment tracking into a single workflow.
+It combines deterministic metrics, rubric-based LLM judging, judge calibration, paired statistical analysis, configurable regression policies, structured artifacts, and reproducible experiment tracking into a single workflow.
 
-The goal is not simply to produce a score for an LLM. The goal is to make changes to AI systems measurable, inspectable, reproducible, and capable of being evaluated against explicit quality and regression criteria.
+The goal isn't simply to produce a score for an LLM. The goal is to make changes to AI systems **measurable, inspectable, reproducible, and evaluated against explicit quality and regression criteria.**
 
-> **Evaluation integrity:** Ledger's published regression demonstration uses a deterministic mock provider. Its results validate the behavior of the evaluation pipeline and regression-analysis machinery. They are not real-world LLM benchmark results or evidence of production model performance.
+> **Evaluation integrity:** Ledger's published regression demonstration uses a deterministic mock provider. Its results validate the evaluation pipeline and regression-analysis machinery. They are not real-world LLM benchmark results or evidence of production model performance.
 
 ---
 
-## Table of Contents
+## Contents
 
 - [Why Ledger?](#why-ledger)
 - [Design Goals](#design-goals)
@@ -50,7 +50,7 @@ The goal is not simply to produce a score for an LLM. The goal is to make change
 
 ---
 
-## Why Ledger?
+# Why Ledger?
 
 LLM-powered systems are nondeterministic, prompt-sensitive, and increasingly composed of multiple interacting components.
 
@@ -68,7 +68,7 @@ At the same time, relying exclusively on an LLM judge introduces another source 
 
 Ledger addresses this by separating evaluation into complementary layers:
 
-| Evaluation layer | Responsibility |
+| Layer | Responsibility |
 |---|---|
 | Deterministic metrics | Verify measurable properties without relying on an LLM judge |
 | Rubric-based evaluation | Assess semantic qualities that are difficult to capture with deterministic rules |
@@ -77,13 +77,13 @@ Ledger addresses this by separating evaluation into complementary layers:
 | Paired analysis | Compare baseline and candidate on the same cases |
 | Statistical inference | Quantify uncertainty in observed score differences |
 | Regression policy | Translate evaluation results into configurable decisions |
-| Artifacts and provenance | Preserve enough information to inspect and reproduce an experiment |
+| Artifacts and provenance | Preserve information to inspect and reproduce experiments |
 
 Ledger treats evaluation as an engineering system with its own failure modes, reliability requirements, and validation needs.
 
 ---
 
-## Design Goals
+# Design Goals
 
 ### 1. Paired evaluation
 
@@ -123,7 +123,7 @@ Keep the system structured around replaceable evaluation, model-provider, judge,
 
 ## Engineering validation snapshot
 
-<sub>Previously reported local validation results. These are development validation results, not independently rerun during this README revision.</sub>
+*Previously reported local validation results. These checks were not independently rerun during this README revision.*
 
 | Validation | Reported result |
 |---|---:|
@@ -138,11 +138,11 @@ Keep the system structured around replaceable evaluation, model-provider, judge,
 | Workflow/YAML validation | Passed |
 | Git diff checks | Passed |
 
-These results are a snapshot of the previously reported development state. The current test count and checks should be regenerated from the repository before treating this table as a fresh release result.
+These are development validation results, not independently rerun release checks. The test count and checks should be regenerated from the repository before treating them as a fresh release result.
 
 ## Controlled regression demonstration
 
-<sub>Deterministic mock provider · 39 paired evaluation cases · synthetic quality degradation</sub>
+*Deterministic mock provider · 39 paired evaluation cases · Synthetic quality degradation*
 
 | Result | Value |
 |---|---:|
@@ -160,14 +160,14 @@ These results are a snapshot of the previously reported development state. The c
 | Newly passing cases | 3 |
 | Paired 95% bootstrap CI | [−0.6795, −0.4028] |
 | Sign-flip permutation p-value | 0.001 |
-| Pass/fail flip sign-test p-value | 0.000* |
+| Pass/fail flip sign-test p-value | Reported as 0.000 (rounded) |
 | Total pass/fail flips | 31 |
 
-<sub>*The report displays the sign-test result rounded to 0.000. A probability is not literally zero; report it as p &lt; 0.001 when rounding to three decimal places obscures the nonzero value. Confirm the exact value from the generated report before publishing it.</sub>
+> The pass/fail sign-test p-value is displayed as 0.000 in the supplied report due to rounding. A probability is not literally zero. Verify the exact value before publishing it; if the exact value is below 0.001, report it as `p < 0.001`.
 
-The demonstration intentionally introduces a degraded candidate to exercise Ledger's ability to identify meaningful changes across a paired dataset.
+The experiment intentionally introduces a degraded candidate to exercise Ledger's ability to identify meaningful changes across a paired dataset.
 
-The mock experiment is useful for verifying:
+This demonstration validates the mechanics of:
 
 - Score computation
 - Paired case alignment
@@ -180,7 +180,7 @@ The mock experiment is useful for verifying:
 - Report generation
 - Pass/fail movement analysis
 
-It is not evidence that an actual LLM, retrieval system, or agent has degraded by 61.2%.
+**It is not evidence that an actual LLM, retrieval system, or agent has degraded by 61.2%.**
 
 ---
 
@@ -193,7 +193,6 @@ It is not evidence that an actual LLM, retrieval system, or agent has degraded b
 | Experiment identifier | `baseline-v1` | `candidate-degraded-demo` |
 | Model provider | `mock-llm-v1` | `mock-llm-v1` |
 | Prompt configuration | `v1_grounding` | `v0_sloppy` |
-| Run ID | `20260926T221307Z-baseline-v1-d515e8` | `20260926T221307Z-candidate-degraded-demo-b2d182` |
 | Dataset size | 39 | 39 |
 | Dataset fingerprint | Matched | Matched |
 
@@ -213,7 +212,7 @@ The candidate's score decreased substantially under the controlled degradation s
 
 The framework returned:
 
-**Decision: FAIL**
+**Decision: `FAIL`**
 
 This indicates that the configured regression policy rejected the candidate under the conditions of this demonstration.
 
@@ -223,28 +222,26 @@ The result validates a regression-detection workflow, not the quality of a real 
 
 # Metric-Level Results
 
-The following table contains the metric-level outputs from the supplied evaluation report.
-
-All observations are from the deterministic mock experiment.
+The following table contains metric-level outputs from the supplied evaluation report. All observations are from the deterministic mock experiment.
 
 | Metric | n | Baseline | Candidate | Delta | Relative | 95% CI | p |
 |---|---:|---:|---:|---:|---|---:|
-| `citation_presence` | 5 | 1.0000 | 0.0000 | −1.0000 | [−1.0000, −1.0000] | 0.001 |
-| `exact_match` | 27 | 0.0000 | 0.0000 | +0.0000 | [+0.0000, +0.0000] | 1.000 |
-| `judge_correctness` | 39 | 0.9038 | 0.3333 | −0.5705 | [−0.7436, −0.3716] | 0.001 |
-| `judge_groundedness` | 39 | 1.0000 | 0.2821 | −0.7179 | [−0.8462, −0.5641] | 0.001 |
-| `judge_instruction_following` | 39 | 0.7372 | 0.4744 | −0.2628 | [−0.3846, −0.1218] | 0.001 |
-| `judge_overall` | 39 | 0.8985 | 0.3483 | −0.5502 | [−0.6795, −0.4028] | 0.001 |
-| `judge_relevance` | 39 | 0.8462 | 0.3846 | −0.4615 | [−0.5577, −0.3590] | 0.001 |
-| `key_term_coverage` | 21 | 1.0000 | 0.0000 | −1.0000 | [−1.0000, −1.0000] | 0.001 |
-| `length_compliance` | 1 | 0.0000 | 0.0000 | +0.0000 | [+0.0000, +0.0000] | 1.000 |
-| `normalized_similarity` | 27 | 0.3690 | 0.2432 | −0.1258 | [−0.1998, −0.0532] | 0.001 |
-| `overall` | 39 | 0.8985 | 0.3483 | −0.5502 | [−0.6795, −0.4028] | 0.001 |
-| `pass_rate` | 39 | 0.9231 | 0.2821 | −0.6410 | [−0.8205, −0.4359] | 0.001 |
-| `refusal_match` | 11 | 0.7273 | 1.0000 | +0.2727 | [+0.0000, +0.5455] | 0.068 |
-| `retrieval_hit` | 27 | 1.0000 | 0.9444 | −0.0556 | [−0.1481, +0.0000] | 0.262 |
-| `structured_output_validity` | 2 | 1.0000 | 0.0000 | −1.0000 | [−1.0000, −1.0000] | 0.001 |
-| `token_f1` | 27 | 0.3935 | 0.0522 | −0.3414 | [−0.4114, −0.2693] | 0.001 |
+| `citation_presence` | 5 | 1.0000 | 0.0000 | −1.0000 | −100% | [−1.0000, −1.0000] | 0.001 |
+| `exact_match` | 27 | 0.0000 | 0.0000 | +0.0000 | N/A | [+0.0000, +0.0000] | 1.000 |
+| `judge_correctness` | 39 | 0.9038 | 0.3333 | −0.5705 | −63.1% | [−0.7436, −0.3716] | 0.001 |
+| `judge_groundedness` | 39 | 1.0000 | 0.2821 | −0.7179 | −71.8% | [−0.8462, −0.5641] | 0.001 |
+| `judge_instruction_following` | 39 | 0.7372 | 0.4744 | −0.2628 | −35.7% | [−0.3846, −0.1218] | 0.001 |
+| `judge_overall` | 39 | 0.8985 | 0.3483 | −0.5502 | −61.2% | [−0.6795, −0.4028] | 0.001 |
+| `judge_relevance` | 39 | 0.8462 | 0.3846 | −0.4615 | −54.5% | [−0.5577, −0.3590] | 0.001 |
+| `key_term_coverage` | 21 | 1.0000 | 0.0000 | −1.0000 | −100% | [−1.0000, −1.0000] | 0.001 |
+| `length_compliance` | 1 | 0.0000 | 0.0000 | +0.0000 | N/A | [+0.0000, +0.0000] | 1.000 |
+| `normalized_similarity` | 27 | 0.3690 | 0.2432 | −0.1258 | −34.1% | [−0.1998, −0.0532] | 0.001 |
+| `overall` | 39 | 0.8985 | 0.3483 | −0.5502 | −61.2% | [−0.6795, −0.4028] | 0.001 |
+| `pass_rate` | 39 | 0.9231 | 0.2821 | −0.6410 | −69.4% | [−0.8205, −0.4359] | 0.001 |
+| `refusal_match` | 11 | 0.7273 | 1.0000 | +0.2727 | +37.5% | [+0.0000, +0.5455] | 0.068 |
+| `retrieval_hit` | 27 | 1.0000 | 0.9444 | −0.0556 | −5.6% | [−0.1481, +0.0000] | 0.262 |
+| `structured_output_validity` | 2 | 1.0000 | 0.0000 | −1.0000 | −100% | [−1.0000, −1.0000] | 0.001 |
+| `token_f1` | 27 | 0.3935 | 0.0522 | −0.3414 | −86.7% | [−0.4114, −0.2693] | 0.001 |
 
 ### Metric interpretation
 
@@ -260,8 +257,8 @@ Metric sample sizes differ because metrics may only be applicable to a subset of
 
 The dataset is organized around different behavioral dimensions rather than treating all evaluation cases as interchangeable.
 
-| Category | n | Baseline | Candidate | Delta | Relative | 95% CI | p |
-|---|---:|---:|---:|---:|---|---:|
+| Category | n | Baseline | Candidate | Delta | 95% CI | p |
+|---|---:|---:|---:|---|---:|
 | Critical cases | 7 | 0.8690 | 0.5833 | −0.2857 | [−0.6786, +0.0893] | 0.143 |
 | `adversarial` | 5 | 0.7583 | 0.9583 | +0.2000 | [+0.0000, +0.4000] | 0.167 |
 | `ambiguity` | 3 | 0.8611 | 0.4583 | −0.4028 | [−0.7083, +0.0000] | 0.073 |
@@ -277,7 +274,7 @@ Category-level analysis helps prevent aggregate scores from concealing localized
 
 For example, a system may maintain an acceptable overall score while severely degrading in retrieval correctness, refusal behavior, groundedness, or a critical category. Category-level policies allow these dimensions to be inspected independently.
 
-Small category sizes must be taken into account when interpreting the confidence intervals and p-values.
+Small category sizes must be taken into account when interpreting confidence intervals and p-values.
 
 ---
 
@@ -299,9 +296,7 @@ The mean paired difference is:
 \bar d = \frac{1}{n}\sum_{i=1}^{n}d_i
 \]
 
-A negative value indicates that the candidate performed worse on average for the selected metric.
-
-A positive value indicates improvement.
+A negative value indicates that the candidate performed worse on average for the selected metric. A positive value indicates improvement.
 
 ## Why paired comparisons?
 
@@ -309,9 +304,7 @@ LLM evaluation cases can differ considerably in difficulty.
 
 Comparing unrelated sets of test cases introduces unnecessary variability because observed differences may reflect the dataset rather than the system change.
 
-Pairing baseline and candidate observations by case allows the analysis to focus on the change within each case.
-
-This improves interpretability and can reduce variance when the pairing is valid.
+Pairing baseline and candidate observations by case allows the analysis to focus on the change within each case. This improves interpretability and can reduce variance when the pairing is valid.
 
 ## Bootstrap confidence intervals
 
@@ -338,6 +331,8 @@ Ledger also implements a paired sign-flip permutation test.
 The test operates on paired differences and evaluates how unusual the observed aggregate difference would be under a null distribution formed by flipping the signs of paired differences.
 
 The report includes a p-value from this procedure.
+
+The implementation enumerates all sign patterns through 16 paired observations. Above that, it uses seeded Monte Carlo sampling with a plus-one correction.
 
 The sign-flip test relies on assumptions about the null distribution of paired differences, particularly exchangeability or symmetry under sign changes. These assumptions may not hold for every evaluation dataset.
 
@@ -390,7 +385,7 @@ For the detailed methodology, see [`docs/evaluation-methodology.md`](docs/evalua
 
 Ledger is structured around distinct responsibilities so evaluation, inference, judging, scoring, and regression policy can evolve independently.
 
-## High-level architecture
+## 1. System architecture
 
 ```mermaid
 flowchart TD
@@ -398,23 +393,31 @@ flowchart TD
     B --> C[System Under Test Interface]
     C --> D[LLM / RAG / Agent System]
     D --> E[Response Collection]
+
     E --> F[Deterministic Metrics]
     E --> G[LLM Judge]
+
     G --> H[Judge Validation + Retry + Repair]
     H --> I[Rubric Scores]
-    I --> J[Judge Calibration Analysis]
-    F --> K[Metric Aggregation]
-    I --> K
-    K --> L[Paired Baseline vs Candidate Analysis]
-    L --> M[Bootstrap Confidence Interval]
-    L --> N[Sign-Flip Permutation Test]
-    L --> O[Pass/Fail Sign Test]
-    M --> P[Regression Policy]
-    N --> P
-    O --> P
-    P --> Q[Evaluation Decision]
-    Q --> R[Reports + Artifacts + Experiment Index]
+
+    F --> J[Metric Aggregation]
+    I --> J
+
+    J --> K[Paired Baseline vs Candidate Analysis]
+
+    K --> L[Bootstrap Confidence Interval]
+    K --> M[Sign-Flip Permutation Test]
+    K --> N[Pass/Fail Sign Test]
+
+    L --> O[Regression Policy]
+    M --> O
+    N --> O
+
+    O --> P[Evaluation Decision]
+    P --> Q[Reports + Artifacts + Experiment Index]
 ```
+
+<sub>Conceptual architecture showing the major component boundaries and flow of evaluation evidence.</sub>
 
 ## Core component boundaries
 
@@ -457,7 +460,7 @@ This boundary allows evaluation logic to remain independent of the system being 
 
 Separates model invocation from evaluation orchestration.
 
-Provider responsibilities include model communication and response handling. Provider implementations should not dictate the regression policy or statistical evaluation behavior.
+Provider responsibilities include model communication and response handling. Provider implementations should not dictate regression policy or statistical evaluation behavior.
 
 Ledger supports an offline deterministic mock provider for repeatable testing and an optional real provider integration compatible with supported OpenAI-style APIs.
 
@@ -493,7 +496,37 @@ Artifacts include evaluation outputs, reports, configuration snapshots, provenan
 
 # Evaluation Pipeline
 
-## Step 1 — Configuration resolution
+## 2. Evaluation lifecycle
+
+```mermaid
+flowchart TD
+    A[Resolve Configurations] --> B[Validate Dataset]
+    B --> C[Execute Baseline]
+    B --> D[Execute Candidate]
+
+    C --> E[Collect Baseline Responses]
+    D --> F[Collect Candidate Responses]
+
+    E --> G[Evaluate Baseline]
+    F --> H[Evaluate Candidate]
+
+    G --> I[Metrics + Judge]
+    H --> J[Metrics + Judge]
+
+    I --> K[Aggregate Results]
+    J --> K
+
+    K --> L[Align Cases]
+    L --> M[Paired Comparison]
+    M --> N[Statistical Analysis]
+    N --> O[Apply Regression Policy]
+    O --> P[Generate Reports]
+    P --> Q[Persist Artifacts]
+```
+
+<sub>Conceptual evaluation lifecycle. Both configurations are evaluated against the same dataset identity before paired analysis.</sub>
+
+### Step 1 — Configuration resolution
 
 Load the evaluation configuration, metric selection, judge settings, regression thresholds, dataset configuration, and provider settings.
 
@@ -501,13 +534,13 @@ Configurations are validated before evaluation begins.
 
 Invalid configurations should fail explicitly rather than silently falling back to unintended defaults.
 
-## Step 2 — Dataset loading and validation
+### Step 2 — Dataset loading and validation
 
 Load the test cases and validate their structure.
 
-The dataset provides the inputs, expected behavior, metadata, categories, critical-case labels, and metric-specific evaluation information.
+The dataset provides inputs, expected behavior, metadata, categories, critical-case labels, and metric-specific evaluation information.
 
-## Step 3 — System execution
+### Step 3 — System execution
 
 Each evaluation case is sent through the configured system-under-test interface.
 
@@ -515,7 +548,7 @@ The framework records responses and associated metadata.
 
 Baseline and candidate runs are executed independently but use the same dataset identity for paired comparison.
 
-## Step 4 — Deterministic evaluation
+### Step 4 — Deterministic evaluation
 
 Compute applicable deterministic metrics.
 
@@ -529,7 +562,7 @@ These metrics measure properties such as:
 - Refusal matching.
 - Length constraints.
 
-## Step 5 — Rubric-based evaluation
+### Step 5 — Rubric-based evaluation
 
 When configured, responses are evaluated by the LLM judge.
 
@@ -537,33 +570,33 @@ The judge evaluates semantic dimensions such as correctness, groundedness, relev
 
 Judge outputs are validated before they are accepted.
 
-## Step 6 — Aggregation
+### Step 6 — Aggregation
 
 Aggregate case-level metric results into overall, metric-specific, and category-level scores.
 
 Missing or inapplicable metrics are handled explicitly rather than automatically converted into zeros.
 
-## Step 7 — Paired comparison
+### Step 7 — Paired comparison
 
 Align baseline and candidate results by evaluation case.
 
 Calculate paired differences, aggregate changes, relative changes where defined, and case-level movement.
 
-## Step 8 — Statistical analysis
+### Step 8 — Statistical analysis
 
 Calculate paired bootstrap confidence intervals, sign-flip permutation tests, and pass/fail flip sign tests where applicable.
 
-## Step 9 — Policy evaluation
+### Step 9 — Policy evaluation
 
 Evaluate the configured policy against the comparison results.
 
 Policy conditions may consider score changes, metric-specific thresholds, critical cases, regression counts, categories, and judge failure integrity.
 
-## Step 10 — Report generation
+### Step 10 — Report generation
 
 Generate a structured report containing the evaluation decision, aggregate results, metric breakdowns, category analysis, statistical results, case movements, and relevant metadata.
 
-## Step 11 — Artifact persistence
+### Step 11 — Artifact persistence
 
 Store the evaluation outputs and provenance information to support inspection, reproducibility, and comparison across runs.
 
@@ -635,7 +668,7 @@ For example, a response may:
 - Include unsupported claims despite sounding convincing.
 - Be concise while still sufficiently informative.
 
-A rubric-based judge can assess these dimensions more flexibly than a strict string comparison.
+A rubric-based judge can assess these dimensions more flexibly than strict string comparison.
 
 ## Judge responsibilities
 
@@ -696,20 +729,29 @@ Calibration measures how closely judge outputs align with human assessments.
 
 A judge that consistently produces scores is not necessarily a judge that produces reliable scores.
 
-## Calibration workflow
+## 3. Calibration workflow
 
-1. Select representative evaluation examples.
-2. Obtain human assessments using a defined rubric.
-3. Collect judge assessments for the same examples.
-4. Align human and judge labels.
-5. Calculate calibration and agreement metrics.
-6. Inspect disagreement cases.
-7. Adjust rubrics or judge prompts where justified.
-8. Repeat calibration on an appropriate validation set.
+```mermaid
+flowchart TD
+    A[Representative Evaluation Cases] --> B[Human Labeling]
+    A --> C[LLM Judge Evaluation]
+
+    B --> D[Human Reference Labels]
+    C --> E[Judge Scores]
+
+    D --> F[Align Labels]
+    E --> F
+
+    F --> G[Calibration Analysis]
+    G --> H[Error + Bias + Agreement Metrics]
+    H --> I[Inspect Disagreements]
+    I --> J[Refine Rubric or Prompt]
+    J --> K[Re-evaluate on Validation Examples]
+```
+
+<sub>Calibration workflow for comparing judge assessments against human reference labels.</sub>
 
 ## Calibration metrics
-
-Ledger supports analysis including:
 
 | Metric | Purpose |
 |---|---|
@@ -772,11 +814,36 @@ A warning is not equivalent to a pass without concerns.
 
 A failure is not a universal judgment that the candidate model is unusable. It means the candidate failed the specific configured evaluation policy.
 
+## 4. Regression gate decision flow
+
+```mermaid
+flowchart TD
+    A[Paired Evaluation Results] --> B[Evaluate Policy Rules]
+
+    B --> C{Blocking Violation?}
+    C -->|Yes| D[FAIL]
+    C -->|No| E{Concerning Findings?}
+
+    E -->|Yes| F[WARNING]
+    E -->|No| G[PASS]
+
+    F --> H{--fail-on-warning?}
+    H -->|Yes| I[Blocking Exit]
+    H -->|No| J[Non-blocking Exit]
+
+    D --> K[Generate Report]
+    G --> K
+    I --> K
+    J --> K
+```
+
+<sub>Conceptual policy flow. The actual decision depends on the configured policy and implemented rule checks.</sub>
+
 ## Gate behavior
 
 The reported experiment produced a `FAIL` decision because the intentionally degraded candidate violated the regression policy.
 
-The gate supports warning behavior that is non-blocking by default, with optional strict warning behavior using the `--fail-on-warning` setting. A configured failure remains blocking.
+The gate supports warning behavior that is non-blocking by default, with optional strict warning behavior using `--fail-on-warning`. A configured failure remains blocking.
 
 Whether a CI failure actually blocks a GitHub merge depends on repository branch protection or ruleset configuration. A failing workflow alone does not guarantee that merges are blocked.
 
@@ -835,6 +902,29 @@ The newly failing case list in the supplied report begins with:
 `am-002, am-003, ar-001, ar-002, ar-003, ar-004, ec-001, ec-002, ec-004, fc-001 ...`
 
 The full movement data should be inspected in the generated report rather than relying exclusively on this abbreviated list.
+
+## 5. Paired comparison and movement analysis
+
+```mermaid
+flowchart TD
+    A[Baseline Results] --> C[Align by Case ID]
+    B[Candidate Results] --> C
+
+    C --> D[Compute Paired Differences]
+    C --> E[Compare Pass/Fail Status]
+
+    D --> F[Score Regression / Improvement]
+    E --> G[Pass-Fail Flips]
+
+    F --> H[Case Movement Summary]
+    G --> H
+
+    H --> I[Critical Case Review]
+    H --> J[Category Analysis]
+    H --> K[Regression Report]
+```
+
+<sub>Case-level comparison preserves the identity of evaluation cases rather than relying only on aggregate scores.</sub>
 
 ## Why movement analysis matters
 
@@ -1172,10 +1262,13 @@ Ledger/
 │       ├── ci.yml
 │       └── llm-evaluation.yml
 ├── configs/
-│   ├── default.yaml
+│   ├── baseline.yaml
+│   ├── candidate.yaml
+│   ├── candidate_degraded.yaml
 │   └── policy.yaml
 ├── datasets/
 │   ├── README.md
+│   ├── golden.jsonl
 │   └── ...
 ├── docs/
 │   ├── architecture.md
@@ -1185,13 +1278,21 @@ Ledger/
 │   └── ...
 ├── src/
 │   └── ledger/
-│       └── ...
+│       ├── config/
+│       ├── core/
+│       ├── dataset/
+│       ├── evaluation/
+│       ├── metrics/
+│       ├── judges/
+│       ├── regression/
+│       ├── reporting/
+│       └── tracking/
 ├── Dockerfile
 ├── pyproject.toml
 └── README.md
 ```
 
-The directory listing above is a conceptual overview. The exact module and test layout should be kept synchronized with the repository.
+The directory listing is a conceptual overview. The exact module and test layout should be kept synchronized with the repository.
 
 ---
 
@@ -1201,10 +1302,10 @@ Ledger supports offline mock evaluation and optional real-provider integrations.
 
 ## Requirements
 
-- Supported Python version.
-- Git.
-- Virtual environment support.
-- Optional provider credentials for real inference.
+- Python 3.11+
+- Git
+- Virtual environment support
+- Optional provider credentials for real inference
 
 ## Installation
 
@@ -1215,7 +1316,7 @@ git clone https://github.com/Anirudh2627/Ledger.git
 cd Ledger
 ```
 
-Create and activate a virtual environment.
+Create a virtual environment.
 
 ### Windows PowerShell
 
@@ -1231,21 +1332,71 @@ python -m venv .venv
 source .venv/bin/activate
 ```
 
-Install the project using the repository's supported installation instructions.
+Install Ledger with development dependencies:
 
 ```bash
-python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
 ```
 
-> Insert the exact supported editable-install or package-install command from the current `pyproject.toml`/README quickstart here before publication.
+## Quickstart: Offline demonstration
+
+Run the default demonstration:
+
+```bash
+ledger demo
+```
+
+The demo runs the evaluation workflow and generates a report.
+
+Validate the dataset in strict mode:
+
+```bash
+ledger validate-dataset datasets/golden.jsonl --strict
+```
+
+## Run the degraded-candidate demonstration
+
+The degraded demonstration is designed to exercise the regression detection pipeline:
+
+```bash
+ledger demo --candidate-config configs/candidate_degraded.yaml
+```
+
+The expected result is a regression decision because the demonstration candidate is intentionally degraded.
+
+This is a pipeline validation example, not a model-quality benchmark.
+
+## Run a regression gate
+
+```bash
+ledger gate \
+  --config-baseline configs/baseline.yaml \
+  --config-candidate configs/candidate_degraded.yaml \
+  --policy configs/policy.yaml \
+  --mock
+```
+
+The gate compares the baseline and candidate under the configured policy.
+
+## Report generation
+
+Generate or inspect reports:
+
+```bash
+ledger report --latest --format both
+```
+
+The reporting workflow supports the available report formats and generated evaluation artifacts.
 
 ## Configuration
 
-Ledger uses configuration files to control evaluation behavior.
+Ledger uses YAML configurations to control evaluation behavior.
 
 The repository includes:
 
-- `configs/default.yaml`
+- `configs/baseline.yaml`
+- `configs/candidate.yaml`
+- `configs/candidate_degraded.yaml`
 - `configs/policy.yaml`
 
 Configuration can include provider settings, evaluation behavior, metrics, judge settings, and regression thresholds.
@@ -1283,7 +1434,7 @@ Real evaluation requires appropriate credentials, provider availability, model i
 
 Results may vary due to nondeterminism, model updates, and external provider behavior.
 
-Use the repository's current CLI help and configuration examples as the authoritative reference for exact commands and provider setup.
+Use the repository's current CLI help and configuration examples as the authoritative reference for exact provider setup and options.
 
 ---
 
@@ -1333,6 +1484,26 @@ Previously reported checks included:
 These checks are not independently rerun as part of this README.
 
 Test count is not a substitute for test quality. The suite should be assessed by correctness of assertions, coverage of failure paths, test independence, and ability to catch meaningful regressions.
+
+## Run checks locally
+
+```bash
+pytest -q
+```
+
+```bash
+ruff check src tests scripts datasets
+```
+
+```bash
+ruff format --check src tests scripts datasets
+```
+
+```bash
+mypy
+```
+
+Use the repository's current build and validation commands for additional release checks.
 
 ---
 
@@ -1474,7 +1645,9 @@ These are potential directions, not claims of implemented functionality.
 | [Evaluation Methodology](docs/evaluation-methodology.md) | Metrics, judge behavior, calibration, statistical inference, assumptions, and limitations |
 | [CI/CD](docs/ci-cd.md) | Workflow automation, validation, and evaluation gate behavior |
 | [Dataset Documentation](datasets/README.md) | Dataset schema, categories, provenance, and case composition |
-| [Default Configuration](configs/default.yaml) | Default evaluation settings |
+| [Baseline Configuration](configs/baseline.yaml) | Baseline evaluation settings |
+| [Candidate Configuration](configs/candidate.yaml) | Candidate evaluation settings |
+| [Degraded Candidate](configs/candidate_degraded.yaml) | Controlled regression demonstration |
 | [Regression Policy](configs/policy.yaml) | Thresholds and decision-policy configuration |
 
 ---
